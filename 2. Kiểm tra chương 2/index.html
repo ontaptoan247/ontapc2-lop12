@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm tra Toán</title>
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Cấu hình và tải MathJax an toàn từ CDN chính thức, KHÔNG DÙNG POLYFILL.IO -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<!-- TIÊU ĐỀ BÀI KIỂM TRA CHUẨN ĐỀ THI -->
+<div class="test-header">
+    <!-- Tên Sở/Trường đặt góc trái -->
+    <div class="header-left">
+        <strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO QUẢNG TRỊ</strong><br>
+        <strong>TRƯỜNG THPT TRIỆU PHONG</strong>
+    </div>
+
+    <!-- Căn giữa toàn bộ Tiêu đề, Năm học và Môn thi -->
+    <div class="header-main-title">
+        <h2 class="exam-type">PHIẾU KIỂM TRA THEO BÀI HỌC</h2>
+        <div class="exam-year">NĂM HỌC 2026-2027</div>
+        <h1 class="test-title">NỘI DUNG: ÔN TẬP CHƯƠNG 2 - LỚP 12</h1>
+        <div class="test-info">
+            <em>Thời gian làm bài: <strong>90 phút</strong> (không kể thời gian phát đề)</em><br>
+            <span>Mã đề thi: <strong>...</strong></span>
+        </div>
+    </div>
+
+    <hr class="header-divider">
+</div>
+
+    <div class="app-container">
+        <!-- Sidebar Điều hướng & Đếm ngược -->
+        <div class="sidebar no-print">
+            <div class="timer-box" id="timerBox">
+                <div class="timer-title">THỜI GIAN CÒN LẠI</div>
+                <div id="countdown">90:00</div>
+            </div>
+
+            <div class="student-info">
+    <input type="text" id="studentName" placeholder="HỌ VÀ TÊN" oninput="saveData()">
+    <input type="text" id="studentClass" placeholder="LỚP" oninput="saveData()">
+    <!-- THAY THẾ Ô NGÀY THÁNG BẰNG SỐ BÁO DANH -->
+    <input type="text" id="studentSbd" placeholder="SỐ BÁO DANH" oninput="saveData()">
+</div>
+
+            <div class="save-status" id="saveStatus">✓ Bài làm được lưu trên trình duyệt của thiết bị này. Dữ liệu không gửi lên máy chủ.</div>
+
+             <div class="nav-grid" id="navGrid"></div>
+
+            <button class="btn btn-submit" id="btnSubmit" onclick="submitTest()">📝 NỘP BÀI</button>
+            <button class="btn btn-danger" onclick="resetTest()">🗑 XÓA BÀI LÀM</button>
+            <button class="btn btn-pdf" onclick="openPdfFile()">📄 XEM / TẢI ĐỀ GỐC (PDF)</button>
+<!-- NÚT XEM LỜI GIẢI CHI TIẾT (ẨN MẶC ĐỊNH BẰNG CLASS hidden) -->
+<button class="btn btn-success hidden" id="btnSolution" onclick="openSolutionPdf()">📖 XEM GIẢI CHI TIẾT</button>
+
+        </div>
+
+        <!-- Khung Nội dung Bài thi -->
+        <div class="main-content">
+            <div id="resultSummary" class="result-box hidden"></div>
+            <div id="questionsContainer"></div>
+        </div>
+    </div>
+ <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
