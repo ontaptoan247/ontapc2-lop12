@@ -3,607 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đề thi & Phiếu Trả Lời Trắc Nghiệm - Tự Động Chấm Điểm</title>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        :root {
-            --primary-color: #2c3e50;
-            --border-color: #bdc3c7;
-            --bg-color: #f9f9f9;
-            --wrong-bg: #ffe6e6; 
-            --wrong-border: #ffb3b3;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 1000px;
-            margin: 20px auto;
-            padding: 10px;
-            background-color: #eaeff2;
-            color: #333;
-        }
-        .container {
-            background-color: #fff;
-            padding: 30px;
-            box-shadow: 0 0 15px rgba(0,0,0,0.1);
-            border-radius: 8px;
-            margin-bottom: 30px;
-        }
-        @media (max-width: 768px) {
-            .container {
-                padding: 15px;
-            }
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid var(--primary-color);
-        }
-        .header h1 {
-            color: var(--primary-color);
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            font-size: 24px;
-        }
-        .header h2 {
-            color: #555;
-            font-size: 18px;
-            margin-top: 0;
-        }
-        .student-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            justify-content: center;
-            font-size: 16px;
-            font-weight: bold;
-        }
-        .student-info .field {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .student-info input {
-            border: none;
-            border-bottom: 1px dashed #333;
-            font-size: 16px;
-            padding: 5px;
-            outline: none;
-            background: transparent;
-        }
-        
-        .section {
-            background-color: var(--bg-color);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 20px;
-            margin-bottom: 30px;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--border-color);
-        }
+    <title>Kiểm tra Toán</title>
 
-        .exam-pdf-container {
-            position: relative;
-            width: 100%;
-            height: 100vh;
-            max-height: 800px;
-            min-height: 500px;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            margin-bottom: 20px;
-            overflow: hidden;
-            background: #e9ecef;
-        }
-        .exam-pdf-container iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            display: block;
-        }
-        .popout-mask {
-            display: none; 
-        }
-        @media (max-width: 768px) {
-            .popout-mask {
-                display: block;
-                position: absolute;
-                top: 0;
-                right: 0;
-                width: 65px;
-                height: 65px;
-                z-index: 999;
-                background: transparent;
-                cursor: not-allowed;
-            }
-        }
-        .pdf-instruction {
-            color: #c0392b;
-            font-style: italic;
-            margin-bottom: 15px;
-            font-weight: bold;
-            text-align: center;
-            font-size: 14px;
-        }
-
-        .grid-p1 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 15px;
-        }
-        .q-row {
-            display: flex;
-            align-items: center;
-            background: #fff;
-            padding: 10px;
-            border: 1px solid #e0e0e0;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-        }
-        .q-num {
-            width: 55px;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-        .options {
-            display: flex;
-            gap: 8px;
-        }
-        .option-label {
-            display: flex;
-            align-items: center;
-            cursor: pointer;
-            font-weight: bold;
-            padding: 2px 6px;
-            border-radius: 4px;
-            transition: background-color 0.3s;
-        }
-        .option-label input {
-            margin-right: 5px;
-            cursor: pointer;
-            width: 16px;
-            height: 16px;
-        }
-
-        .table-p2 {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
-            text-align: center;
-        }
-        .table-p2 th, .table-p2 td {
-            border: 1px solid var(--border-color);
-            padding: 12px;
-            transition: all 0.3s ease;
-        }
-        .table-p2 th {
-            background-color: var(--primary-color);
-            color: #fff;
-            font-weight: bold;
-        }
-        .table-p2 td input {
-            transform: scale(1.3);
-            cursor: pointer;
-        }
-        .q-col {
-            font-size: 18px;
-            color: var(--primary-color);
-            background-color: #fff !important;
-        }
-
-        .grid-p3 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-        }
-        .p3-item {
-            display: flex;
-            align-items: center;
-            background: #fff;
-            padding: 15px;
-            border: 1px solid #e0e0e0;
-            border-radius: 5px;
-            transition: all 0.3s ease;
-        }
-  .p3-item input[type="text"] {
-    width: 100px;       /* Thêm dòng này: Cố định độ rộng ô nhập liệu */
-    flex-grow: 0;       /* Sửa dòng này (từ 1 thành 0): Không cho ô nhập tự động giãn hết khung */
-    padding: 8px 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 16px;
-    outline: none;
-    margin-right: 8px;  /* Thêm dòng này: Tạo khoảng cách với chữ "Đúng: X" bên phải */
-}
-
-        .wrong-answer {
-            background-color: var(--wrong-bg) !important;
-            border-color: var(--wrong-border) !important;
-        }
-        .correct-option {
-            background-color: #27ae60 !important;
-            color: white !important;
-            border-radius: 20px !important;
-            padding: 2px 10px !important;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        .correct-hint {
-            color: #2e7d32; 
-            font-weight: bold;
-            font-size: 0.9em;
-            animation: fadeIn 0.5s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateX(-5px); }
-            to { opacity: 1; transform: translateX(0); }
-        }
-
-        #score-board {
-            display: none;
-            background-color: #d4edda;
-            color: #155724;
-            padding: 20px;
-            margin-bottom: 25px;
-            border: 2px solid #c3e6cb;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 24px;
-            font-weight: bold;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        .submit-btn {
-            display: block;
-            width: 100%;
-            padding: 15px;
-            background-color: #27ae60;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        .submit-btn:hover {
-            background-color: #219150;
-        }
-        .submit-btn:disabled {
-            background-color: #7f8c8d !important;
-            cursor: not-allowed;
-            opacity: 0.8;
-        }
-        .note {
-            font-style: italic;
-            color: #7f8c8d;
-            font-size: 0.9em;
-            margin-bottom: 15px;
-        }
-        .important-note {
-            color: #c0392b;
-            font-weight: bold;
-        }
-
-        /* THIẾT KẾ ĐỒNG HỒ TRÔI NỔI CHUYÊN NGHIỆP */
-        #timer-badge {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #dc2626; /* Màu đỏ cảnh báo */
-            color: white;
-            padding: 10px 20px;
-            border-radius: 30px;
-            font-weight: bold;
-            font-size: 22px;
-            box-shadow: 0 4px 15px rgba(220, 38, 38, 0.4);
-            z-index: 9999;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border: 2px solid #fff;
-        }
-        @media (max-width: 768px) {
-            #timer-badge {
-                top: auto;
-                bottom: 20px; /* Chuyển xuống dưới trên điện thoại để không che khuất màn hình */
-                right: 20px;
-                font-size: 18px;
-                padding: 8px 15px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="style.css">
+    <!-- Cấu hình và tải MathJax an toàn từ CDN chính thức, KHÔNG DÙNG POLYFILL.IO -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)'], ['$', '$']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 
-    <!-- ĐỒNG HỒ ĐẾM NGƯỢC -->
-    <div id="timer-badge">⏱ <span>90:00</span></div>
-<!----------------------------------------------------------NỘI DUNG TIÊU ĐỀ----------------------------->
-    <div class="container" style="padding-bottom: 10px;">
-        <div class="header" style="border-bottom: none; margin-bottom: 0;">
-            <h1>CHỦ ĐỀ: VECTƠ & HỆ TRỤC TỌA ĐỘ TRONG KHÔNG GIAN</h1>
-            <h2>LUYỆN TẬP</h2>
-<h2 style="color: red; ">Giải xong và điền vào phiếu trả lời trắc nghiệm bên dưới</h2>
-	    <h2 style="color: blue; font-size: 12px; text-align: right;">Sưu tầm và biên soạn: Thầy giáo Nguyễn Văn Vũ - THPT Triệu Phong</h2>
-        </div>
-
- <!----------------------------------------------------------NỘI DUNG TIÊU ĐỀ----------------------------->    
-        
-        <div class="exam-pdf-container">
-            
-            <iframe src="dethi.pdf" title="Nội dung đề thi">
-                <p style="text-align: center; padding: 20px;">Trình duyệt của bạn không hỗ trợ xem PDF trực tiếp.<br><a href="dethi.pdf" target="_blank">Nhấn vào đây để tải / xem file PDF</a></p>
-            </iframe>
-        </div>
-    </div>
-    
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            
-            if (isMobile) {
-                const iframe = document.querySelector('.exam-pdf-container iframe');
-                const pdfAbsoluteUrl = new URL("dethi.pdf", window.location.href).href;
-                iframe.src = "https://docs.google.com/gview?url=" + encodeURIComponent(pdfAbsoluteUrl) + "&embedded=true";
-            }
-        });
-    </script>
-
-    <div class="container">
-        <div class="header">
-            <h1>PHIẾU TRẢ LỜI TRẮC NGHIỆM</h1>
-            <div class="student-info">
-                <div class="field">Họ và tên: <input type="text" style="width: 250px;" placeholder="Nhập họ tên..."></div>
-                <div class="field">Lớp: <input type="text" style="width: 100px;" placeholder="..."></div>
-            </div>
-        </div>
-
-        <div id="score-board"></div>
-
-        <form id="quizForm">
-            
-            <div class="section">
-                <div class="section-title">PHẦN I: Câu trắc nghiệm nhiều phương án lựa chọn</div>
-                <div class="note">Mỗi câu trả lời đúng được 0,25 điểm.</div>
-                <div class="grid-p1" id="part1-container"></div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">PHẦN II: Câu trắc nghiệm đúng sai</div>
-                <div class="note">1 ý đúng = 0,1đ | 2 ý đúng = 0,25đ | 3 ý đúng = 0,5đ | 4 ý đúng = 1,0đ.</div>
-                <div style="overflow-x: auto;">
-                    <table class="table-p2">
-                        <thead>
-                            <tr>
-                                <th width="15%">Câu hỏi</th>
-                                <th width="15%">Ý</th>
-                                <th width="35%">Đúng (Đ)</th>
-                                <th width="35%">Sai (S)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="part2-container"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">PHẦN III: Câu trắc nghiệm trả lời ngắn</div>
-                <div class="note">Mỗi câu trả lời đúng được 0,5 điểm. <br><span class="important-note">Chú ý: Với đáp án là số thập phân, bạn có thể dùng dấu phẩy (,) hoặc dấu chấm (.) đều được (ví dụ: 0,82 hoặc 0.82)</span></div>
-                <div class="grid-p3" id="part3-container"></div>
-            </div>
-
-            <button type="submit" id="submitBtn" class="submit-btn">NỘP BÀI & XEM ĐIỂM</button>
-        </form>
+<!-- TIÊU ĐỀ BÀI KIỂM TRA CHUẨN ĐỀ THI -->
+<div class="test-header">
+    <!-- Tên Sở/Trường đặt góc trái -->
+    <div class="header-left">
+        <strong>SỞ GIÁO DỤC VÀ ĐÀO TẠO QUẢNG TRỊ</strong><br>
+        <strong>TRƯỜNG THPT TRIỆU PHONG</strong>
     </div>
 
-    <script>
-        // --- 1. KHỞI TẠO CẤU TRÚC GIAO DIỆN TỰ ĐỘNG ---
-        let p1HTML = '';
-        for(let i=1; i<=12; i++) {
-            p1HTML += `
-                <div class="q-row" id="p1_row_${i}">
-                    <span class="q-num">Câu ${i}:</span>
-                    <div class="options">
-                        <label class="option-label"><input type="radio" name="p1_q${i}" value="A"> A</label>
-                        <label class="option-label"><input type="radio" name="p1_q${i}" value="B"> B</label>
-                        <label class="option-label"><input type="radio" name="p1_q${i}" value="C"> C</label>
-                        <label class="option-label"><input type="radio" name="p1_q${i}" value="D"> D</label>
-                    </div>
-                </div>
-            `;
-        }
-        document.getElementById('part1-container').innerHTML = p1HTML;
+    <!-- Căn giữa toàn bộ Tiêu đề, Năm học và Môn thi -->
+    <div class="header-main-title">
+        <h2 class="exam-type">PHIẾU KIỂM TRA THEO BÀI HỌC</h2>
+        <div class="exam-year">NĂM HỌC 2026-2027</div>
+        <h1 class="test-title">NỘI DUNG: ÔN TẬP CHƯƠNG 2 - LỚP 12</h1>
+        <div class="test-info">
+            <em>Thời gian làm bài: <strong>90 phút</strong> (không kể thời gian phát đề)</em><br>
+            <span>Mã đề thi: <strong>...</strong></span>
+        </div>
+    </div>
 
-        let p2HTML = '';
-        const yArr = ['a', 'b', 'c', 'd'];
-        for(let q=1; q<=4; q++) {
-            for(let i=0; i<4; i++) {
-                p2HTML += `<tr id="p2_row_${q}_${yArr[i]}">`;
-                if(i === 0) {
-                    p2HTML += `<td rowspan="4" class="q-col"><b>Câu ${q}</b></td>`;
-                }
-                p2HTML += `
-                    <td><b id="p2_label_${q}_${yArr[i]}">${yArr[i]})</b></td>
-                    <td><input type="radio" name="p2_q${q}_${yArr[i]}" value="Đ"></td>
-                    <td><input type="radio" name="p2_q${q}_${yArr[i]}" value="S"></td>
-                </tr>`;
-            }
-        }
-        document.getElementById('part2-container').innerHTML = p2HTML;
-
-        let p3HTML = '';
-        for(let i=1; i<=6; i++) {
-            p3HTML += `
-                <div class="p3-item" id="p3_row_${i}">
-                    <span class="q-num">Câu ${i}:</span>
-                    <input type="text" name="p3_q${i}" placeholder="Nhập đáp án...">
-                </div>
-            `;
-        }
-        document.getElementById('part3-container').innerHTML = p3HTML;
- <!----------------------------------------------------------------------------------------------------------------->    
-        // --- 2. CƠ SỞ DỮ LIỆU ĐÁP ÁN ---
-        const answersP1 = {
-            1:'C', 2:'D', 3:'B', 4:'C', 5:'A', 6:'B', 
-            7:'D', 8:'A', 9:'C', 10:'B', 11:'D', 12:'A'
-        };
-        
-        const answersP2 = {
-            1: {a:'Đ', b:'S', c:'Đ', d:'Đ'},
-            2: {a:'Đ', b:'Đ', c:'Đ', d:'S'},
-            3: {a:'Đ', b:'Đ', c:'Đ', d:'S'},
-            4: {a:'Đ', b:'Đ', c:'Đ', d:'S'}
-        };
-
-        const answersP3 = {
-            1:'11,4', 2:'8,88', 3:'24', 4:'10,2', 5:'2,4', 6:'212'
-        };
- <!----------------------------------------------------------------------------------------------------------------->    
-        // --- 3. BỘ ĐẾM THỜI GIAN LÀM BÀI ---
-        let timeLeft = 90 * 60; // Số 90 tương đương với 90 phút (bạn có thể đổi số này)
-        const timerDisplay = document.querySelector('#timer-badge span');
-        
-        let timerInterval = setInterval(() => {
-            if (timeLeft <= 0) {
-                clearInterval(timerInterval);
-                timerDisplay.innerText = "Hết giờ!";
-                
-                // Thông báo và tự động click nút Nộp bài
-                Swal.fire({
-                    title: 'Hết giờ làm bài!',
-                    text: 'Hệ thống sẽ tự động nộp bài cho bạn.',
-                    icon: 'warning',
-                    confirmButtonText: 'Đồng ý',
-                    allowOutsideClick: false
-                }).then(() => {
-                    document.getElementById('submitBtn').click();
-                });
-
-            } else {
-                timeLeft--;
-                let mins = Math.floor(timeLeft / 60);
-                let secs = timeLeft % 60;
-                timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-                
-                // Hiệu ứng nhấp nháy khi còn dưới 5 phút
-                if (timeLeft < 300) {
-                    document.getElementById('timer-badge').style.animation = "blink 1s infinite alternate";
-                }
-            }
-        }, 1000);
-
-        // --- 4. BỘ CHẤM ĐIỂM TỰ ĐỘNG & KHÓA CHỨC NĂNG ---
-        document.getElementById('quizForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            // Dừng và ẩn đồng hồ khi đã nộp bài
-            clearInterval(timerInterval);
-            document.getElementById('timer-badge').style.display = 'none';
-
-            let totalScore = 0;
-
-            document.querySelectorAll('.wrong-answer').forEach(el => el.classList.remove('wrong-answer'));
-            document.querySelectorAll('.correct-hint').forEach(el => el.remove());
-            document.querySelectorAll('.correct-option').forEach(el => el.classList.remove('correct-option'));
-
-            // Chấm Phần I
-            for(let i=1; i<=12; i++) {
-                let selected = document.querySelector(`input[name="p1_q${i}"]:checked`);
-                let row = document.getElementById(`p1_row_${i}`);
-                if (selected && selected.value === answersP1[i]) {
-                    totalScore += 0.25;
-                } else {
-                    row.classList.add('wrong-answer');
-                    let correctInput = document.querySelector(`input[name="p1_q${i}"][value="${answersP1[i]}"]`);
-                    if (correctInput) {
-                        correctInput.parentElement.classList.add('correct-option');
-                    }
-                }
-            }
-
-            // Chấm Phần II
-            const subQ = ['a', 'b', 'c', 'd'];
-            for(let q=1; q<=4; q++) {
-                let correctCount = 0;
-                for(let i=0; i<4; i++) {
-                    let y = subQ[i];
-                    let selected = document.querySelector(`input[name="p2_q${q}_${y}"]:checked`);
-                    let row = document.getElementById(`p2_row_${q}_${y}`);
-                    
-                    if (selected && selected.value === answersP2[q][y]) {
-                        correctCount++;
-                    } else {
-                        row.classList.add('wrong-answer');
-                        let labelCell = document.getElementById(`p2_label_${q}_${y}`).parentNode;
-                        let hint = document.createElement('span');
-                        hint.className = 'correct-hint';
-                        hint.style.display = 'block';
-                        hint.style.fontSize = '12px';
-                        hint.innerHTML = `(Đúng: <strong>${answersP2[q][y]}</strong>)`;
-                        labelCell.appendChild(hint);
-                    }
-                }
-                if (correctCount === 1) totalScore += 0.1;
-                else if (correctCount === 2) totalScore += 0.25;
-                else if (correctCount === 3) totalScore += 0.5;
-                else if (correctCount === 4) totalScore += 1.0;
-            }
-
-            // Chấm Phần III
-            for(let i=1; i<=6; i++) {
-                let inputEl = document.querySelector(`input[name="p3_q${i}"]`);
-                let row = document.getElementById(`p3_row_${i}`);
-                
-                let studentAns = inputEl.value.trim().replace(/,/g, '.');
-                let correctAns = answersP3[i].replace(/,/g, '.');
-                
-                if (studentAns !== "" && studentAns === correctAns) {
-                    totalScore += 0.5;
-                } else {
-                    row.classList.add('wrong-answer');
-                    let hint = document.createElement('span');
-                    hint.className = 'correct-hint';
-                    hint.innerHTML = `&nbsp;&nbsp;(Đúng: <strong>${answersP3[i]}</strong>)`;
-                    row.appendChild(hint);
-                }
-            }
-
-            let finalScore = Math.round(totalScore * 100) / 100;
-            
-            let scoreBoard = document.getElementById('score-board');
-            scoreBoard.innerHTML = `NỘP BÀI THÀNH CÔNG!<br>Tổng điểm của bạn là: <span style="color:#c0392b; font-size: 32px;">${finalScore}</span> / 10 điểm`;
-            scoreBoard.style.display = 'block';
-            
-            document.querySelectorAll('input').forEach(input => {
-                input.disabled = true;
-            });
-
-            let btn = document.getElementById('submitBtn');
-            btn.disabled = true;
-            btn.innerText = "ĐÃ NỘP BÀI (HỆ THỐNG ĐÃ KHÓA CHỨC NĂNG)";
-
-            Swal.fire({
-                title: 'Nộp bài thành công!',
-                html: `Hệ thống đã khóa!<br>Điểm của bạn là: <strong style="color: #c0392b; font-size: 24px;">${finalScore} / 10</strong> điểm.<br><br><i>Các đáp án đúng của câu làm sai/thiếu đã được hiển thị nổi bật.</i>`,
-                icon: 'success',
-                confirmButtonText: 'Xem chi tiết bài làm',
-                confirmButtonColor: '#27ae60',
-                allowOutsideClick: false
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    scoreBoard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            });
-        });
-    </script>
-<div style="margin-top: 20px;">
-    <a href="DA.pdf" style="background-color: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; font-size: 18px; border-radius: 5px; font-weight: bold;">
-        ĐÁP ÁN CHI TIẾT TẠI ĐÂY --->>
-    </a>
+    <hr class="header-divider">
 </div>
+
+    <div class="app-container">
+        <!-- Sidebar Điều hướng & Đếm ngược -->
+        <div class="sidebar no-print">
+            <div class="timer-box" id="timerBox">
+                <div class="timer-title">THỜI GIAN CÒN LẠI</div>
+                <div id="countdown">90:00</div>
+            </div>
+
+            <div class="student-info">
+    <input type="text" id="studentName" placeholder="HỌ VÀ TÊN" oninput="saveData()">
+    <input type="text" id="studentClass" placeholder="LỚP" oninput="saveData()">
+    <!-- THAY THẾ Ô NGÀY THÁNG BẰNG SỐ BÁO DANH -->
+    <input type="text" id="studentSbd" placeholder="SỐ BÁO DANH" oninput="saveData()">
+</div>
+
+            <div class="save-status" id="saveStatus">✓ Bài làm được lưu trên trình duyệt của thiết bị này. Dữ liệu không gửi lên máy chủ.</div>
+
+             <div class="nav-grid" id="navGrid"></div>
+
+            <button class="btn btn-submit" id="btnSubmit" onclick="submitTest()">📝 NỘP BÀI</button>
+            <button class="btn btn-danger" onclick="resetTest()">🗑 XÓA BÀI LÀM</button>
+            <button class="btn btn-pdf" onclick="openPdfFile()">📄 XEM / TẢI ĐỀ GỐC (PDF)</button>
+<!-- NÚT XEM LỜI GIẢI CHI TIẾT (ẨN MẶC ĐỊNH BẰNG CLASS hidden) -->
+<button class="btn btn-success hidden" id="btnSolution" onclick="openSolutionPdf()">📖 XEM GIẢI CHI TIẾT</button>
+
+        </div>
+
+        <!-- Khung Nội dung Bài thi -->
+        <div class="main-content">
+            <div id="resultSummary" class="result-box hidden"></div>
+            <div id="questionsContainer"></div>
+        </div>
+    </div>
+ <script src="data.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
