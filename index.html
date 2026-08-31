@@ -19,7 +19,13 @@
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
-
+<!-- ĐỒNG HỒ ĐẾM NGƯỢC NỔI CỐ ĐỊNH -->
+<div id="timer-badge">
+    <svg viewBox="0 0 24 24">
+        <path d="M12 1a9 9 0 0 0-9 9c0 4.97 4.03 9 9 9s9-4.03 9-9a9 9 0 0 0-9-9zm0 16a7 7 0 1 1 0-14 7 7 0 0 1 0 14zm.5-12h-2v6l5.25 3.15.75-1.23-4.5-2.67V5zM15 1h-6v2h6V1z"/>
+    </svg>
+    <span>90:00</span>
+</div>
 <!-- TIÊU ĐỀ BÀI KIỂM TRA CHUẨN ĐỀ THI -->
 <div class="test-header">
     <!-- Tên Sở/Trường đặt góc trái -->
@@ -45,12 +51,7 @@
     <div class="app-container">
         <!-- Sidebar Điều hướng & Đếm ngược -->
         <div class="sidebar no-print">
-            <div class="timer-box" id="timerBox">
-                <div class="timer-title">THỜI GIAN CÒN LẠI</div>
-                <div id="countdown">90:00</div>
-            </div>
-
-            <div class="student-info">
+                        <div class="student-info">
     <input type="text" id="studentName" placeholder="HỌ VÀ TÊN" oninput="saveData()">
     <input type="text" id="studentClass" placeholder="LỚP" oninput="saveData()">
     <!-- THAY THẾ Ô NGÀY THÁNG BẰNG SỐ BÁO DANH -->

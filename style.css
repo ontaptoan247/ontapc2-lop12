@@ -502,3 +502,50 @@ textarea {
         margin-bottom: 10px;
     }
 }
+/* --- ĐỒNG HỒ ĐẾM NGƯỢC NỔI CAPSULE --- */
+#timer-badge {
+    position: fixed;
+    top: 20px;
+    right: 25px;
+    background: linear-gradient(135deg, #e52e2e, #d31e1e);
+    color: #ffffff;
+    padding: 6px 14px 6px 10px; /* Thu nhỏ khoảng cách viền */
+    border-radius: 50px;
+    font-weight: 800;
+    font-size: 16px; /* Giảm cỡ chữ từ 24px xuống 16px */
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    box-shadow: 0 4px 12px rgba(229, 46, 46, 0.4), 0 2px 4px rgba(0, 0, 0, 0.2); /* Thu nhỏ hiệu ứng đổ bóng */
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    gap: 6px; /* Giảm khoảng cách giữa icon và chữ */
+    border: 2px solid #ffffff; /* Giảm độ dày viền trắng */
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+}
+
+#timer-badge svg {
+    width: 18pxDựa vào hình ảnh, có vẻ bạn đang đề cập đến nút đồng hồ đếm ngược màu đỏ ở góc trên bên phải đang có kích thước quá khổ. Để thu nhỏ phần tử này xuống còn một nửa trong file HTML/CSS của bạn, đây là các hướng xử lý:
+
+**Cách 1: Sử dụng Transform Scale (Nhanh nhất)**
+Bạn chỉ cần tìm class CSS đang định dạng cho nút đồng hồ này và thêm thuộc tính `transform`. Cách này sẽ thu nhỏ toàn bộ nút (bao gồm cả chữ và icon) theo tỷ lệ.
+
+```css
+.class-cua-dong-ho {
+    transform: scale(0.5);
+    transform-origin: top right; /* Giữ cho nút không bị lệch khỏi góc phải trên */
+}
+
+.timer-warning-active {
+    animation: timer-pulse 1s infinite alternate;
+}
+
+@keyframes timer-pulse {
+    0% { background: linear-gradient(135deg, #e52e2e, #d31e1e); box-shadow: 0 6px 20px rgba(229, 46, 46, 0.45); transform: scale(1); }
+    100% { background: linear-gradient(135deg, #ff0000, #ff3333); box-shadow: 0 8px 30px rgba(255, 0, 0, 0.8); transform: scale(1.05); }
+}
+
+@media (max-width: 768px) {
+    #timer-badge { top: 12px; right: 12px; font-size: 19px; padding: 6px 16px 6px 12px; border-width: 2px; }
+    #timer-badge svg { width: 20px; height: 20px; }
+}

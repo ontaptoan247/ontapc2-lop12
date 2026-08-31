@@ -147,6 +147,11 @@ function inputSA(qId, val) {
 
 function startTimer() {
     if (timer) clearInterval(timer);
+    
+    // Hiển thị đồng hồ nổi khi bắt đầu làm bài
+    const timerBadge = document.getElementById('timer-badge');
+    if (timerBadge) timerBadge.style.display = 'flex';
+
     updateTimerUI();
     timer = setInterval(() => {
         if (state.timeRemaining <= 0) {
@@ -173,12 +178,28 @@ function updateTimerUI() {
     const countdownEl = document.getElementById('countdown');
     const timerBox = document.getElementById('timerBox');
     
-    if (countdownEl) countdownEl.innerText = `${m}:${s}`;
+    // Khai báo phần tử đồng hồ nổi
+    const timerBadge = document.getElementById('timer-badge');
+    const timerBadgeText = document.querySelector('#timer-badge span');
+    
+    const timeString = `${m}:${s}`;
+    
+    if (countdownEl) countdownEl.innerText = timeString;
+    if (timerBadgeText) timerBadgeText.innerText = timeString;
     
     if (timerBox) {
         timerBox.classList.remove('timer-warning', 'timer-danger');
         if (t <= 300) timerBox.classList.add('timer-danger');
         else if (t <= 600) timerBox.classList.add('timer-warning');
+    }
+
+    // Kích hoạt chớp đỏ trên đồng hồ nổi khi còn dưới 5 phút (300 giây)
+    if (timerBadge) {
+        if (t <= 300) {
+            timerBadge.classList.add('timer-warning-active');
+        } else {
+            timerBadge.classList.remove('timer-warning-active');
+        }
     }
 }
 
@@ -235,10 +256,14 @@ function submitTest(force = false) {
 }
 
 function showResults() {
-    document.getElementById('btnSubmit').classList.add('hidden');
+    const timerBadge = document.getElementById('timer-badge');
+	if (timerBadge) timerBadge.style.display = 'none';
+	document.getElementById('btnSubmit').classList.add('hidden');
     const btnSol = document.getElementById('btnSolution');
     if (btnSol) btnSol.classList.remove('hidden');
-let correctTotal = 0;
+
+    let finalScore = 0; // Thêm biến lưu điểm chuẩn
+    let correctFullTotal = 0; // Đếm số câu đúng tuyệt đối (để thống kê)
     let totalQuestions = questionsData.length;
 
     questionsData.forEach(q => {
@@ -251,17 +276,21 @@ let correctTotal = 0;
 
         if (q.type === 'mcq') {
             isCorrect = (userAns === q.answer);
-            if (isCorrect) correctTotal++;
+            if (isCorrect) {
+                correctFullTotal++;
+                finalScore += 0.25; // Cộng 0.25đ môn Toán
+            }
             const labels = ['A', 'B', 'C', 'D'];
             resEl.innerHTML = isCorrect 
                 ? `<span style="color:var(--success);font-weight:bold;">✓ Đúng!</span>`
                 : `<span style="color:var(--danger);font-weight:bold;">✗ Sai!</span>  Đáp án đúng: <strong>${labels[q.answer]}</strong>.`;
+                
         } else if (q.type === 'tf') {
             let correctStmts = 0;
             let html = '<strong>Kết quả chi tiết mệnh đề:</strong><br>';
             q.answer.forEach((correctAns, idx) => {
                 const uAns = userAns ? userAns[idx] : undefined;
-                const stmtLabel = String.fromCharCode(97 + idx); // a, b, c, d
+                const stmtLabel = String.fromCharCode(97 + idx);
                 if (uAns === correctAns) {
                     correctStmts++;
                     html += `<span style="color:var(--success)">✓ ${stmtLabel}) Đúng</span><br>`;
@@ -269,13 +298,24 @@ let correctTotal = 0;
                     html += `<span style="color:var(--danger)">✗ ${stmtLabel}) Sai</span> (Đáp án chuẩn: <strong>${correctAns ? 'Đúng' : 'Sai'}</strong>)<br>`;
                 }
             });
+            
+            // Tính điểm thành phần Phần 2 theo ba-rem của Bộ
+            if (correctStmts === 1) finalScore += 0.1;
+            else if (correctStmts === 2) finalScore += 0.25;
+            else if (correctStmts === 3) finalScore += 0.5;
+            else if (correctStmts === 4) finalScore += 1.0;
+
             isCorrect = (correctStmts === 4);
-            if (isCorrect) correctTotal++;
+            if (isCorrect) correctFullTotal++;
             resEl.innerHTML = html;
+            
         } else if (q.type === 'sa') {
             const numUserAns = parseFloat(userAns);
             isCorrect = (!isNaN(numUserAns) && Math.abs(numUserAns - q.answer) < 0.01);
-            if (isCorrect) correctTotal++;
+            if (isCorrect) {
+                correctFullTotal++;
+                finalScore += 0.5; // Cộng 0.5đ môn Toán
+            }
             resEl.innerHTML = isCorrect
                 ? `<span style="color:var(--success);font-weight:bold;">✓ Đúng!</span> Đáp số: <strong>${q.answer}</strong>`
                 : `<span style="color:var(--danger);font-weight:bold;">✗ Sai!</span> Đáp số của bạn: <strong>${userAns || 'Chưa nhập'}</strong>. Đáp án đúng: <strong>${q.answer}</strong>`;
@@ -288,14 +328,12 @@ let correctTotal = 0;
 
     const summary = document.getElementById('resultSummary');
     summary.classList.remove('hidden');
-    const score = ((correctTotal / totalQuestions) * 10).toFixed(2);
-    const percent = ((correctTotal / totalQuestions) * 100).toFixed(1);
 
     summary.innerHTML = `
     <h3 style="margin-top:0;color:var(--primary);">KẾT QUẢ BÀI LÀM</h3>
     <p>Họ tên: <strong>${state.name || '---'}</strong> | Lớp: <strong>${state.cls || '---'}</strong> | SBD: <strong>${state.sbd || '---'}</strong></p>
-    <p style="font-size:1.2rem;">Điểm số: <strong style="color:var(--danger);font-size:1.5rem;">${score}</strong> / 10</p>
-    <p>Số câu đúng: <strong>${correctTotal} / ${totalQuestions}</strong> câu (Tỷ lệ: ${percent}%)</p>
+    <p style="font-size:1.2rem;">Tổng điểm: <strong style="color:var(--danger);font-size:1.5rem;">${finalScore.toFixed(2)}</strong> / 10</p>
+    <p>Số câu đúng hoàn toàn: <strong>${correctFullTotal} / ${totalQuestions}</strong> câu</p>
 `;
 
     triggerMathJax();
